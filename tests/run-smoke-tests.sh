@@ -24,8 +24,15 @@ pass 'Linux HTML mode'
 
 for script in "$ROOT_DIR"/powershell/*.ps1; do
   grep -q 'Set-StrictMode' "$script" || fail "strict mode in $(basename "$script")"
-  grep -q 'OutputFormat' "$script" || fail "output format in $(basename "$script")"
+  if [[ "$(basename "$script")" != 'Diagnostic.Common.ps1' ]]; then
+    grep -q 'OutputFormat' "$script" || fail "output format in $(basename "$script")"
+  fi
 done
 pass 'PowerShell scripts expose safe structured output'
+
+grep -q 'function New-DiagnosticResult' "$ROOT_DIR/powershell/Diagnostic.Common.ps1" || fail 'common result schema'
+grep -q 'Diagnostic.Common.ps1' "$ROOT_DIR/powershell/Invoke-EndpointHealthCheck.ps1" || fail 'orchestrator imports common schema'
+grep -q 'Get-DiagnosticSummary' "$ROOT_DIR/powershell/Invoke-EndpointHealthCheck.ps1" || fail 'orchestrator summary'
+pass 'Common result schema and aggregate summary'
 
 printf '\nAll smoke tests passed.\n'

@@ -10,17 +10,10 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'SilentlyContinue'
+. "$PSScriptRoot\Diagnostic.Common.ps1"
 
 function Add-Check([string]$Category, [string]$Check, [string]$Value, [string]$Status, [string]$Evidence, [string]$Recommendation) {
-    [pscustomobject]@{
-        Timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-        Category = $Category
-        Check = $Check
-        Value = $Value
-        Status = $Status
-        Evidence = $Evidence
-        Recommendation = $Recommendation
-    }
+    New-DiagnosticResult -Category $Category -Check $Check -Value $Value -Status $Status -Evidence $Evidence -Recommendation $Recommendation
 }
 
 $config = if (Test-Path $ConfigPath) { Get-Content $ConfigPath -Raw | ConvertFrom-Json } else { $null }
@@ -32,7 +25,6 @@ $uptimeWarning = if ($config) { $config.uptime.warningDays } else { 30 }
 
 $rows = [System.Collections.Generic.List[object]]::new()
 $os = Get-CimInstance Win32_OperatingSystem
-$computer = Get-CimInstance Win32_ComputerSystem
 $uptime = (Get-Date) - $os.LastBootUpTime
 $memoryFree = [math]::Round(($os.FreePhysicalMemory / $os.TotalVisibleMemorySize) * 100, 1)
 $memoryStatus = if ($memoryFree -lt $memoryCritical) { 'Critical' } elseif ($memoryFree -lt $memoryWarning) { 'Warning' } else { 'Healthy' }
@@ -66,12 +58,18 @@ foreach ($serviceName in @('Spooler', 'w32time', 'Winmgmt', 'EventLog')) {
 }
 
 $eventHours = if ($config) { $config.events.lookbackHours } else { 24 }
-$eventCount = @(Get-WinEvent -FilterHashtable @{ LogName = @('System', 'Application'); Level = 1, 2; StartTime = (Get-Date).AddHours(-$eventHours) } -MaxEvents 50).Count
+$eventLimit = if ($config) { $config.events.maximumResults } else { 50 }
+$eventCount = @(Get-WinEvent -FilterHashtable @{ LogName = @('System', 'Application'); Level = 1, 2; StartTime = (Get-Date).AddHours(-$eventHours) } -MaxEvents $eventLimit).Count
 $eventStatus = if ($eventCount -gt 10) { 'Warning' } else { 'Healthy' }
 $rows.Add((Add-Check 'Events' 'Recent critical/error events' $eventCount $eventStatus "System and Application logs; last $eventHours hours" 'Review event details and correlate with the user report'))
 
-function Export-Report($ReportRows) {
+$summary = Get-DiagnosticSummary -Results @($rows)
+
+function Export-Report($ReportRows, $ReportSummary) {
     if ($OutputFormat -eq 'Terminal') {
+        Write-Output "Endpoint Health Summary — $env:COMPUTERNAME"
+        Write-Output "Overall: $($ReportSummary.OverallStatus) | Healthy: $($ReportSummary.Healthy) | Warning: $($ReportSummary.Warnings) | Critical: $($ReportSummary.Critical) | Unknown: $($ReportSummary.Unknown) | Total: $($ReportSummary.Total)"
+        Write-Output ''
         $ReportRows | Format-Table Category, Check, Value, Status, Recommendation -Wrap -AutoSize
         return
     }
@@ -79,13 +77,10 @@ function Export-Report($ReportRows) {
     $directory = Split-Path -Parent $OutputPath
     if ($directory) { New-Item -ItemType Directory -Force -Path $directory | Out-Null }
     if ($OutputFormat -eq 'Csv') { $ReportRows | Export-Csv -NoTypeInformation -Encoding UTF8 -Path $OutputPath; return }
-    $critical = @($ReportRows | Where-Object Status -eq 'Critical').Count
-    $warning = @($ReportRows | Where-Object Status -eq 'Warning').Count
-    $overall = if ($critical -gt 0) { 'Critical' } elseif ($warning -gt 0) { 'Warning' } else { 'Healthy' }
-    $safeRows = $ReportRows | ConvertTo-Html -Fragment -Property Category, Check, Value, Status, Evidence, Recommendation
+    $safeRows = $ReportRows | ConvertTo-Html -Fragment -Property Timestamp, Category, Check, Value, Status, Evidence, Recommendation
     @"
-<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Endpoint Health Report</title><style>body{font-family:Arial;margin:2rem;color:#17202a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5d8dc;padding:.6rem;text-align:left;vertical-align:top}th{background:#17202a;color:#fff}.summary{padding:1rem;background:#f6f8fa;border-left:4px solid #1f6feb}</style></head><body><h1>Endpoint Health Report</h1><div class='summary'><strong>Endpoint:</strong> $env:COMPUTERNAME<br><strong>Generated:</strong> $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')<br><strong>Overall status:</strong> $overall<br><strong>Critical:</strong> $critical · <strong>Warning:</strong> $warning</div>$safeRows</body></html>
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Endpoint Health Report</title><style>body{font-family:Arial;margin:2rem;color:#17202a}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d5d8dc;padding:.6rem;text-align:left;vertical-align:top}th{background:#17202a;color:#fff}.summary{padding:1rem;background:#f6f8fa;border-left:4px solid #1f6feb;line-height:1.8}</style></head><body><h1>Endpoint Health Report</h1><div class='summary'><strong>Endpoint:</strong> $env:COMPUTERNAME<br><strong>Generated:</strong> $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')<br><strong>Overall status:</strong> $($ReportSummary.OverallStatus)<br><strong>Healthy:</strong> $($ReportSummary.Healthy) · <strong>Warning:</strong> $($ReportSummary.Warnings) · <strong>Critical:</strong> $($ReportSummary.Critical) · <strong>Unknown:</strong> $($ReportSummary.Unknown)</div>$safeRows</body></html>
 "@ | Set-Content -Encoding UTF8 -Path $OutputPath
 }
 
-Export-Report $rows
+Export-Report @($rows) $summary

@@ -32,6 +32,34 @@ Collect information → Analyse signals → Report findings → Verify the next 
 | [`Get-EventErrors.ps1`](powershell/Get-EventErrors.ps1) | Windows | Recent Error and Critical events from selected Windows logs. |
 | [`linux-health-check.sh`](linux/linux-health-check.sh) | Ubuntu/Linux | CPU, memory, disk, uptime, networking and service checks. |
 
+## Common result schema
+
+The combined PowerShell check returns the same fields for every diagnostic finding:
+
+| Field | Meaning |
+|---|---|
+| `Timestamp` | When the check was collected. |
+| `Category` | System, Storage, Network, Services or Events. |
+| `Check` | The specific diagnostic performed. |
+| `Value` | The observed value. |
+| `Status` | `Healthy`, `Warning`, `Critical` or `Unknown`. |
+| `Evidence` | The signal collected from the endpoint. |
+| `Recommendation` | A safe next step for investigation or verification. |
+
+The combined command also provides an explainable summary instead of an opaque score:
+
+```text
+Overall: WARNING | Healthy: 12 | Warning: 3 | Critical: 0 | Unknown: 1 | Total: 16
+```
+
+Network checks can be pointed at lab-specific targets when the default public targets are not appropriate:
+
+```powershell
+.\powershell\Invoke-EndpointHealthCheck.ps1 `
+  -PingTarget "192.168.1.1" `
+  -DnsTarget "internal.example.local"
+```
+
 ## Output formats
 
 Every tool supports terminal output. The PowerShell tools also support CSV and HTML reports, while the Linux tool produces terminal and HTML output.
@@ -124,7 +152,7 @@ tests/        Smoke tests and validation notes
 
 ## Status
 
-**Active portfolio project.** Version 0.2 adds a combined Windows health check, configurable thresholds and unified report output. Future increments may add automated tests, richer report templates and integration examples for [`SupportDesk Lab`](https://github.com/anudoranador87/supportdesk-lab).
+**Active portfolio project.** Version 0.3 adds a shared diagnostic result schema, explainable aggregate summaries, configurable network targets and unified report output. Future increments may add automated tests, richer report templates and integration examples for [`SupportDesk Lab`](https://github.com/anudoranador87/supportdesk-lab).
 
 ## Project owner
 
