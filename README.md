@@ -24,6 +24,7 @@ Collect information → Analyse signals → Report findings → Verify the next 
 
 | Tool | Platform | Purpose |
 |---|---|---|
+| [`Invoke-EndpointHealthCheck.ps1`](powershell/Invoke-EndpointHealthCheck.ps1) | Windows | Runs the core checks together and produces a unified support-ready report. |
 | [`Get-SystemHealth.ps1`](powershell/Get-SystemHealth.ps1) | Windows | CPU, memory, disks, uptime, hostname and operating-system details. |
 | [`Get-NetworkDiagnostics.ps1`](powershell/Get-NetworkDiagnostics.ps1) | Windows | IP configuration, gateway, DNS, adapters, connectivity and name resolution. |
 | [`Get-ServiceHealth.ps1`](powershell/Get-ServiceHealth.ps1) | Windows | Status of selected Windows services and their startup configuration. |
@@ -81,7 +82,12 @@ Run PowerShell with the permissions required to read the selected information:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\powershell\Get-SystemHealth.ps1 -OutputFormat Html -OutputPath .\reports\workstation-health.html
+.\powershell\Invoke-EndpointHealthCheck.ps1 -OutputFormat Html -OutputPath .\reports\endpoint-health.html
+```
+
+Individual checks can also be run when a ticket requires a focused investigation:
+
+```powershell
 .\powershell\Get-NetworkDiagnostics.ps1 -OutputFormat Csv -OutputPath .\reports\network-check.csv
 ```
 
@@ -105,7 +111,7 @@ tests/        Validation notes and future automated tests
 
 ## Status
 
-**Active portfolio project.** The initial release focuses on safe local diagnostics and support-ready reporting. Future increments may add automated tests, richer report templates and integration examples for [`SupportDesk Lab`](https://github.com/anudoranador87/supportdesk-lab).
+**Active portfolio project.** Version 0.2 adds a combined Windows health check, configurable thresholds and unified report output. Future increments may add automated tests, richer report templates and integration examples for [`SupportDesk Lab`](https://github.com/anudoranador87/supportdesk-lab).
 
 ## Project owner
 
