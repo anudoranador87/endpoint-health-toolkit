@@ -1,0 +1,19 @@
+# Generated reports
+reports/*.html
+reports/*.csv
+!reports/examples/
+!reports/examples/*.html
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
+
+# PowerShell output
+*.log
+*.tmp

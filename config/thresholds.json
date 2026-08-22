@@ -1,0 +1,20 @@
+{
+  "disk": {
+    "warningFreePercent": 20,
+    "criticalFreePercent": 10
+  },
+  "memory": {
+    "warningFreePercent": 20,
+    "criticalFreePercent": 10
+  },
+  "uptime": {
+    "warningDays": 30
+  },
+  "events": {
+    "lookbackHours": 24,
+    "maximumResults": 50
+  },
+  "network": {
+    "pingTimeoutMilliseconds": 2000
+  }
+}
