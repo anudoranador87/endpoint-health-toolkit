@@ -24,7 +24,7 @@ root_pct="$(df -P / | awk 'NR==2 {gsub("%","",$5); print 100-$5}')"
 disk_status=$(awk -v p="$root_pct" 'BEGIN{if(p<10)print "Critical";else if(p<20)print "Warning";else print "Healthy"}')
 add_row 'Root disk free space' "${root_pct}%" "$disk_status" 'Free space on /'
 add_row 'System uptime' "$(uptime -p)" 'Healthy' ''
-if command -v ip >/dev/null 2>&1; then add_row 'Network addresses' "$(ip -brief address | tr '\n' ';' | sed 's/;$///')" 'Healthy' ''; else add_row 'Network addresses' 'ip command unavailable' 'Unknown' ''; fi
+if command -v ip >/dev/null 2>&1; then network_addresses="$(ip -brief address | tr '\n' ';')"; network_addresses="${network_addresses%;}"; add_row 'Network addresses' "$network_addresses" 'Healthy' ''; else add_row 'Network addresses' 'ip command unavailable' 'Unknown' ''; fi
 if getent hosts www.microsoft.com >/dev/null 2>&1; then add_row 'DNS resolution' 'Successful' 'Healthy' ''; else add_row 'DNS resolution' 'Failed' 'Critical' ''; fi
 
 if [[ "$FORMAT" == terminal ]]; then

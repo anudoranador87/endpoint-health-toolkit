@@ -98,6 +98,18 @@ chmod +x linux/linux-health-check.sh
 ./linux/linux-health-check.sh --format html --output reports/ubuntu-health.html
 ```
 
+## Testing the toolkit
+
+The repository includes a safe Linux smoke-test runner for syntax, configuration, terminal output, HTML output and PowerShell script structure:
+
+```bash
+./tests/run-smoke-tests.sh
+```
+
+For a realistic demonstration, use a Windows or Ubuntu virtual machine and create a snapshot before testing. Run the diagnostic, review the generated report and document the result as a support ticket. Do not deliberately stop services or remove disk space on a production endpoint.
+
+The repository also includes a GitHub Actions workflow that runs on every push and pull request. It validates the JSON configuration, Bash syntax, smoke tests, report examples and Markdown whitespace.
+
 ## Repository structure
 
 ```text
@@ -106,7 +118,8 @@ linux/        Linux diagnostic scripts
 config/       Shared thresholds and configuration
 reports/      Sanitised example reports only
 docs/         Workflow, safety and limitations
-tests/        Validation notes and future automated tests
+tests/        Smoke tests and validation notes
+.github/      Continuous integration workflow
 ```
 
 ## Status
