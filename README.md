@@ -2,6 +2,21 @@
 
 > **Read-only Windows and Linux diagnostics that turn endpoint data into clear, support-ready health reports.**
 
+## Live Demo
+
+Explore the reporting experience in a browser without installing PowerShell or Bash:
+
+**[Open the Endpoint Health Dashboard →](https://anudoranador87.github.io/endpoint-health-toolkit/)**
+
+The demo uses synthetic, sanitised endpoint data so visitors can explore Windows and Ubuntu health reports, filter findings by status and download a sample report. The real diagnostic scripts run locally in read-only mode on Windows or Linux endpoints.
+
+| Experience | Purpose |
+|---|---|
+| [Live dashboard](https://anudoranador87.github.io/endpoint-health-toolkit/) | Explore the visual reporting workflow in a browser |
+| PowerShell scripts | Collect live Windows endpoint data |
+| Bash script | Collect live Linux endpoint data |
+| [Example reports](reports/examples/) | Review generated output safely |
+
 This portfolio project collects endpoint health signals, classifies findings and produces reports that can be attached to an IT Support ticket. It is designed to demonstrate practical troubleshooting, safe automation, evidence collection and technical communication.
 
 The toolkit follows a simple operational loop:

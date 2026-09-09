@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive demo of the Endpoint Health & Troubleshooting Toolkit." />
+  <title>Endpoint Health Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="Endpoint Health Toolkit home">
+        <span class="brand-mark">⌁</span>
+        <span><strong>endpoint health</strong><small>TOOLKIT / LIVE DEMO</small></span>
+      </a>
+      <nav class="top-actions" aria-label="Project links">
+        <span class="demo-pill"><i></i> SYNTHETIC DATA</span>
+        <a href="https://github.com/anudoranador87/endpoint-health-toolkit" target="_blank" rel="noreferrer">View source ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">READ-ONLY DIAGNOSTICS / SUPPORT EVIDENCE</p>
+          <h1>See the signal.<br><em>Fix the right thing.</em></h1>
+          <p class="hero-copy">A browser-based preview of how Windows and Linux endpoint checks become clear, ticket-ready health reports.</p>
+          <div class="hero-buttons">
+            <button class="primary" id="runDemo"><span>▶</span> Run demo scan</button>
+            <a class="secondary" href="../README.md">Read the documentation <span>↗</span></a>
+          </div>
+        </div>
+        <div class="hero-note">
+          <span class="note-label">OPERATIONAL LOOP</span>
+          <div class="loop"><b>COLLECT</b><span>→</span><b>ANALYSE</b><span>→</span><b>VERIFY</b></div>
+          <p>No remediation is executed here. The live scripts collect evidence locally; this demo uses sanitised sample reports.</p>
+        </div>
+      </section>
+
+      <section class="dashboard" aria-label="Endpoint health dashboard">
+        <div class="section-heading">
+          <div><p class="eyebrow">DASHBOARD / 03 ENDPOINTS</p><h2>Fleet overview</h2></div>
+          <div class="last-scan">LAST SAMPLE SCAN <strong id="scanTime">just now</strong></div>
+        </div>
+        <div class="stat-grid" id="stats"></div>
+
+        <div class="workspace">
+          <aside class="endpoint-list">
+            <div class="list-heading"><span>ENDPOINTS</span><span id="endpointCount">3 online</span></div>
+            <div id="endpointCards"></div>
+          </aside>
+          <section class="report-panel">
+            <div class="report-toolbar">
+              <div><p class="eyebrow">SELECTED REPORT</p><h2 id="reportTitle">WIN11-USER01</h2></div>
+              <div class="toolbar-actions">
+                <select id="statusFilter" aria-label="Filter findings by status"><option value="All">All findings</option><option value="Healthy">Healthy</option><option value="Warning">Warnings</option><option value="Critical">Critical</option><option value="Unknown">Unknown</option></select>
+                <button class="download" id="downloadReport">↓ Download JSON</button>
+              </div>
+            </div>
+            <div class="report-meta" id="reportMeta"></div>
+            <div class="finding-list" id="findingList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="how-it-works">
+        <div><p class="eyebrow">FROM SIGNAL TO TICKET</p><h2>Evidence that helps<br><em>someone take action.</em></h2></div>
+        <div class="steps">
+          <article><span>01</span><h3>Collect</h3><p>PowerShell and Bash scripts gather system, storage, network, service and event signals without changing the endpoint.</p></article>
+          <article><span>02</span><h3>Classify</h3><p>Every finding receives a transparent status and recommendation, with thresholds stored in configuration.</p></article>
+          <article><span>03</span><h3>Verify</h3><p>Attach the report to a ticket, apply an approved fix, then run the check again to confirm the result.</p></article>
+        </div>
+      </section>
+    </main>
+    <footer><span>Endpoint Health & Troubleshooting Toolkit</span><span>Built for IT Support / Systems Administration portfolios · <a href="https://github.com/anudoranador87" target="_blank" rel="noreferrer">José Aparicio</a></span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
